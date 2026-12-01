@@ -24,14 +24,13 @@ public class Logic {
     private List<Pair> PlayerTwoFourShip = new ArrayList<>();
 
 
-
     public void addOneShip(){
 
         System.out.println("Какой игрок добавляет первым? ");
         System.out.println("Для выбора игрока 1 введите - 1 ");
         System.out.println("Для выбора игрока 2 введите - 2 ");
         System.out.print("Введите значение: ");
-        String player= System.console().readLine();
+        String player = System.console().readLine();
         if (Objects.equals(player, "1") || Objects.equals(player, "2")){
             System.out.println("Выбран игрок - " + player);
         }
@@ -165,11 +164,18 @@ public class Logic {
             } else {
                 System.out.println("Попробуйте ввести координаты заново.\n");
             }
-
-
         }
+    }
+
+    public void PlayersTurn(){
+
 
     }
+
+    public void WinOrLose(){
+
+    }
+
 
 
 }

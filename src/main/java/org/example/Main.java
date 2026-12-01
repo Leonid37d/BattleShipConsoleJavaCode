@@ -1,32 +1,31 @@
 package org.example;
+import java.util.*;
 
-import java.util.Scanner;
-
-//TIP Чтобы <b>запустить</b> код, нажмите <shortcut actionId="Run"/> или
-// нажмите на значок <icon src="AllIcons.Actions.Execute"/> в поле.
 public class Main {
     public static void main(String[] args) {
+        int menu = 0;
+        System.out.println("Приветствую в игре BattleShipConsole!");
 
-        Logic logic = new Logic();
+
+        while(true){
+            System.out.println("Начать новую игру - 1");
+            System.out.println("Инструкция к игре и механике - 2");
+            System.out.println("Выйти из игры - 3");
+            menu = Integer.parseInt(System.console().readLine());
+
+            switch (menu){
+                case 1:
+
+                    break;
+                case 2:
+
+                    break;
+                case 3:
+
+                    break;
+            }
+        }
 
 
-
-        System.out.println("Игрок 1 введите координаты кораблей. Игрок 2 не подсматривай !");
-
-        // System.console().readLine("Введите координаты ");
-
-//        for (int i = 0; i < bat.length; i++){
-//            for (int j = 0; j < bat[0].length; j++){
-//                bat[i][j] = "⬜";
-//
-//            }
-//        }
-//
-//        for (int i = 0; i < bat.length; i ++){11ff
-//            for (int j = 0; j < bat[0].length; j++){
-//                System.out.print("" + bat[i][j] + "");
-//            }
-//            System.out.println();
-//        }
     }
 }
