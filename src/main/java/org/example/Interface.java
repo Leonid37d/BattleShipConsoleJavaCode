@@ -3,7 +3,7 @@ package org.example;
 import java.util.*;
 
 
-public class Interface {
+public class Interface extends Logic{
 
     public void WatchBattleShipArena(){
         String menu;
@@ -18,7 +18,7 @@ public class Interface {
             if (Objects.equals(menu, "1") || Objects.equals(menu, "2") || Objects.equals(menu, "3")){
                 switch (menu){
                     case "1":
-
+                        StartGame();
                         break;
                     case "2":
                         ClearConsole();
