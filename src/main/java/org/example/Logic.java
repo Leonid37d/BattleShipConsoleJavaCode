@@ -23,6 +23,12 @@ public class Logic {
     private List<Pair> PlayerTwoThreeShip = new ArrayList<>();
     private List<Pair> PlayerTwoFourShip = new ArrayList<>();
 
+    private List<Pair> PlayerOneHits = new ArrayList<>();
+    private List<Pair> PlayerOneMisses = new ArrayList<>();
+
+    private List<Pair> PlayerTwoHits = new ArrayList<>();
+    private List<Pair> PlayerTwoMisses = new ArrayList<>();
+
     public void startSetup(){
         Scanner scanner = new Scanner(System.in);
         String firstPlayer = "";
@@ -206,22 +212,322 @@ public class Logic {
     }
 
     public void StartGame(){
-        startSetup();
-        PlayersTurn();
+        Scanner scanner = new Scanner(System.in);
+        while(true){
+            resetAllData();
+            ClearConsole();
+            startSetup();
+
+            PlayBattle(scanner);
+
+            System.out.println("\n=========================================");
+            System.out.println("Хотите сыграть ещё раз?");
+            System.out.println("Введите 1 — начать новую игру");
+            System.out.println("Введите любой другой символ — выйти");
+            System.out.print("Ваш выбор: ");
+
+            String choice = scanner.nextLine().trim();
+            if (!choice.equals("1")){
+                System.out.println("Выход из игры. Спасибо за игру!");
+                break;
+            }
+        }
     }
 
+//    public void printBothFields(){
+//        System.out.println("=== ПОЛЕ ИГРОКА 1 ===");
+//        printSingleField(PlayerOneOneShip, PlayerOneTwoShip, PlayerOneThreeShip, PlayerOneFourShip, PlayerOneHits, PlayerOneMisses);
+//        System.out.println("=== ПОЛЕ ИГРОКА 2 ===");
+//        printSingleField(PlayerTwoOneShip, PlayerTwoTwoShip, PlayerTwoThreeShip, PlayerTwoFourShip, PlayerTwoHits, PlayerTwoMisses);
+//    }
 
-    public void PlayersTurn(){
+    private void printSingleField(List<Pair> oneShip,List<Pair> twoShip,List<Pair> threeShip,List<Pair> fourShip, List<Pair> hitsShip, List<Pair> missShip){
+        String[][] field = new String[10][10];
 
+        for (int i = 0; i < 10; i++){
+            for (int j = 0; j < 10; j ++){
+                field[i][j] = "⬜";
+            }
+        }
 
-        WinOrLose();
+        placeMakers(field, oneShip, "🚢");
+        placeMakers(field, twoShip, "🚢");
+        placeMakers(field, threeShip, "🚢");
+        placeMakers(field, fourShip, "🚢");
 
+        placeMakers(field, missShip, "🟦");
+        placeMakers(field, hitsShip, "🟥");
+
+        System.out.println("  ");
+        for(int x = 0; x < 10; x++){
+            System.out.println(" " + x + " ");
+        }
+        System.out.println();
+
+        for (int y = 0; y< 10; y++){
+            System.out.println(" " + y + " ");
+            for (int x = 0; x < 10; x++){
+                System.out.println(field[y][x] + " ");
+            }
+            System.out.println();
+        }
     }
 
-    public void WinOrLose(){
-
+    private void placeMakers(String[][] field, List<Pair> coords, String symbol){
+        if (coords == null) return;
+        for (Pair p : coords){
+            if (p.x >= 0 && p.x < 10 && p.y >= 0 && p.y < 10){
+                field[p.y][p.x] = symbol;
+            }
+        }
     }
 
+    public void PlayBattle(Scanner scanner){
+        int currentPlayer = 1;
+        int playerOneHitDeck = 0;
+        int playerTwoHitDeck = 0;
+        String lastActionMessage = "Бой начался! Первым стреляет Игрок 1.";
 
+        while(true){
+            ClearConsole();
+            System.out.println(lastActionMessage);
+            System.out.println("-----------------------------------------");
 
+            List<Pair> targetOneShip = (currentPlayer == 1) ? PlayerTwoOneShip: PlayerOneOneShip;
+            List<Pair> targetTwoShip = (currentPlayer == 1) ? PlayerTwoTwoShip: PlayerOneTwoShip;
+            List<Pair> targetThreeShip = (currentPlayer == 1) ? PlayerTwoThreeShip: PlayerOneThreeShip;
+            List<Pair> targetFourShip = (currentPlayer == 1) ? PlayerTwoFourShip: PlayerOneFourShip;
+
+            List<Pair> targetHitsShip = (currentPlayer == 1) ? PlayerTwoHits: PlayerOneHits;
+            List<Pair> targetMissShip = (currentPlayer == 1) ? PlayerTwoMisses: PlayerOneMisses;
+
+            int enemyNumber = (currentPlayer == 1) ? 2 : 1;
+
+            System.out.println("Поле Игрока " + enemyNumber + " (цель Игрока " + currentPlayer + "):");
+            printRadarField(targetHitsShip, targetMissShip);
+
+            System.out.print("\nХод Игрока " + currentPlayer + ". Введите координаты выстрела (x,y): ");
+            String input = scanner.nextLine().trim();
+
+            Pair shot = parseShootCoordinate(input);
+            if (shot == null){
+                lastActionMessage =  "Ошибка: неверный формат! Введите две цифры от 0 до 9 через запятую (например: 3,4).";
+                continue;
+            }
+
+            if (containsPair(targetHitsShip, shot.x, shot.y) || containsPair(targetMissShip, shot.x, shot.y)){
+                lastActionMessage = "Ошибка: вы уже стреляли в точку (" + shot.x + "," + shot.y + ")! Выберите другую клетку.";
+                continue;
+            }
+
+            boolean isHit = containsPair(targetOneShip, shot.x, shot.y)
+                         || containsPair(targetTwoShip, shot.x, shot.y)
+                         || containsPair(targetThreeShip, shot.x, shot.y)
+                         || containsPair(targetFourShip, shot.x, shot.y);
+
+            if (isHit){
+                targetHitsShip.add(shot);
+                if (currentPlayer == 1) playerOneHitDeck++;
+                else playerTwoHitDeck++;
+
+                List<Pair> sunkShipDecks = getSunkShipDecks(shot, targetOneShip, targetTwoShip, targetThreeShip, targetFourShip, targetHitsShip);
+
+                if (sunkShipDecks != null){
+                    markHaloAroundSunkShip(sunkShipDecks, targetHitsShip, targetMissShip);
+                }
+
+                int currentScore = (currentPlayer == 1) ? playerOneHitDeck: playerTwoHitDeck;
+                if (currentScore == 20){
+                    ClearConsole();
+                    System.out.println("ПОПАДАНИЕ! Последний корабль Игрока " + enemyNumber + " уничтожен!");
+                    printRadarField(targetHitsShip, targetMissShip);
+                    System.out.println("\n=========================================");
+                    System.out.println("ПОБЕДА! Игрок " + currentPlayer + " уничтожил все корабли противника!");
+                    System.out.println("Игрок " + enemyNumber + " проиграл.");
+                    System.out.println("=========================================");
+                    break;
+                }
+
+                if (sunkShipDecks != null) {
+                    lastActionMessage = "УБИТ! Игрок " + currentPlayer + " потопил корабль на (" + shot.x + "," + shot.y + ") и продолжает ход!";
+                } else {
+                    lastActionMessage = "ПОПАДАНИЕ! Игрок " + currentPlayer + " ранил корабль на (" + shot.x + "," + shot.y + ") и продолжает ход!";
+                }
+            }
+            else {
+                targetMissShip.add(shot);
+                int nextPlayer = (currentPlayer == 1) ? 2 : 1;
+                lastActionMessage = "ПРОМАХ по координатам (" + shot.x + "," + shot.y + ")! Ход переходит к Игроку " + nextPlayer + ".";
+                currentPlayer = nextPlayer;
+            }
+        }
+    }
+
+    private List<Pair> getSunkShipDecks(Pair shot, List<Pair> one,List<Pair> two,List<Pair> three,List<Pair> four, List<Pair> hits){
+        if (containsPair(one, shot.x, shot.y)){
+            return List.of(shot);
+        }
+        List<Pair> sunk = findDestroyedSegment(shot, two, 2, hits);
+        if (sunk != null) return sunk;
+
+        sunk = findDestroyedSegment(shot, three, 3, hits);
+        if (sunk != null) return sunk;
+
+        sunk = findDestroyedSegment(shot, four, 4, hits);
+        if (sunk != null) return sunk;
+
+        return sunk;
+    }
+
+    private List<Pair> findDestroyedSegment(Pair shot, List<Pair> shipList, int deckSize, List<Pair> hits){
+        for (int i = 0; i < shipList.size(); i++){
+            List<Pair> currentShip = new ArrayList<>();
+            boolean shotBelongsToShip = false;
+            int hitDecksCount = 0;
+
+            for (int j = 0; j < deckSize; j++){
+                Pair deck = shipList.get(i + j);
+                currentShip.add(deck);
+
+                if (deck.x == shot.x && deck.y == shot.y){
+                    shotBelongsToShip = true;
+                }
+                if (containsPair(hits, deck.x, deck.y)){
+                    hitDecksCount++;
+                }
+            }
+
+            if (shotBelongsToShip){
+                return (hitDecksCount == deckSize) ? currentShip: null;
+            }
+        }
+        return null;
+    }
+
+    public void ClearConsole(){
+        try{
+            String os = System.getProperty("os.name").toLowerCase();
+            ProcessBuilder pb = os.contains("win") ? new ProcessBuilder("cmd","/c","cls") : new ProcessBuilder("clear");
+            pb.inheritIO().start().waitFor();
+        } catch (Exception e){
+            e.printStackTrace();
+        }
+    }
+
+    public void resetAllData(){
+        PlayerOneOneShip.clear();
+        PlayerOneTwoShip.clear();
+        PlayerOneThreeShip.clear();
+        PlayerOneFourShip.clear();
+        PlayerOneHits.clear();
+        PlayerOneMisses.clear();
+
+        PlayerTwoOneShip.clear();
+        PlayerTwoTwoShip.clear();
+        PlayerTwoThreeShip.clear();
+        PlayerTwoFourShip.clear();
+        PlayerTwoHits.clear();
+        PlayerTwoMisses.clear();
+    }
+
+    private void markHaloAroundSunkShip(List<Pair> sunkShipDecks, List<Pair> targetHits, List<Pair> targetMisses){
+        for (Pair deck: sunkShipDecks){
+            for (int dx =-1; dx <= 1; dx++){
+                for (int dy = -1; dy <= 1; dy++ ){
+                    int nx = deck.x + dx;
+                    int ny = deck.y + dy;
+
+                    if (nx >= 0 && nx < 10 && ny >= 0 && ny < 10){
+                        targetMisses.removeIf(p -> p.x == nx && p.y == ny);
+
+                        if (!containsPair(targetHits, nx, ny)){
+                            targetHits.add(new Pair(nx, ny));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void printRadarField(List<Pair> hits, List<Pair> misses) {
+        String[][] field = new String[10][10];
+
+        for (int i = 0; i < 10; i++) {
+            for (int j = 0; j < 10; j++) {
+                field[i][j] = "⬜";
+            }
+        }
+
+        for (Pair p : misses) {
+            field[p.y][p.x] = "🟦";
+        }
+        for (Pair p : hits) {
+            field[p.y][p.x] = "🟥";
+        }
+
+        System.out.println(" ");
+        for (int x = 0; x < 10; x++){
+            System.out.println(" " + x + " ");
+
+        }
+        System.out.println();
+
+        for (int y = 0; y < 10; y++){
+            System.out.println(" " + y + " ");
+            for (int x = 0; x < 10; x++){
+                System.out.println(field[y][x] + " ");
+            }
+            System.out.println();
+        }
+    }
+
+    private Pair parseShootCoordinate(String input){
+        String[] parts = input.split(",");
+        if(parts.length != 2 ) return null;
+        try {
+            int x = Integer.parseInt(parts[0].trim());
+            int y = Integer.parseInt(parts[1].trim());
+            if (x < 0 || x > 9 || y < 0 || y > 9) return null;
+            return new Pair(x, y);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private boolean checkIfShipSunk(Pair shot, List<Pair> one,List<Pair> two,List<Pair> three,List<Pair> four, List<Pair> hits){
+        if (containsPair(one,shot.x,shot.y)) return true;
+        if (isSegmentDestroyed(shot, two, 2, hits)) return true;
+        if (isSegmentDestroyed(shot, three, 3, hits)) return true;
+        if (isSegmentDestroyed(shot, four, 4, hits)) return true;
+        return  false;
+    }
+
+    private boolean isSegmentDestroyed(Pair shot, List<Pair> shipList, int decSize, List<Pair> hits){
+        for (int i = 0; i < shipList.size(); i ++){
+            boolean shotBelongsToThisShip = false;
+            int hitsDeckCount = 0;
+            for(int j = 0; j < decSize; j++){
+                Pair deck = shipList.get(i + j);
+                if (deck.x == shot.x && deck.y == shot.y){
+                    shotBelongsToThisShip = true;
+                }
+                if(containsPair(hits, deck.x, deck.y)){
+                    hitsDeckCount++;
+                }
+
+            }
+
+            if (shotBelongsToThisShip){
+                return hitsDeckCount == decSize;
+            }
+        }
+        return false;
+    }
+
+    private boolean containsPair(List<Pair> list, int x, int y){
+        for (Pair p: list){
+            if(p.x == x && p.y == y) return true;
+        }
+        return false;
+    }
 }

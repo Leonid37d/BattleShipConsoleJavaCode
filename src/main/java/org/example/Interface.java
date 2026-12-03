@@ -75,11 +75,11 @@ public class Interface extends Logic{
         System.out.println("-----------------------------------------------------------------------------------------------------------------------------------");
         System.out.println("Пример отображения поля при промахе");
 
-        battleExample[1][1] = "\uD83D\uDFE6";
+        battleExample[1][1] = "🟦";
         OutPlayZone(battleExample);
         System.out.println("-----------------------------------------------------------------------------------------------------------------------------------");
         System.out.println("Пример отображения поля при попадании");
-        battleExample[1][1] = "\uD83D\uDFE5";
+        battleExample[1][1] = "🟥";
         OutPlayZone(battleExample);
         System.out.println("-----------------------------------------------------------------------------------------------------------------------------------");
         System.out.println("Пример отображения поля при уничтожении корабля");
@@ -150,16 +150,6 @@ public class Interface extends Logic{
                 System.out.print(battleExample[i][j]);
             }
             System.out.println("");
-        }
-    }
-
-    public void ClearConsole(){
-        try{
-            String os = System.getProperty("os.name").toLowerCase();
-            ProcessBuilder pb = os.contains("win") ? new ProcessBuilder("cmd","/c","cls") : new ProcessBuilder("clear");
-            pb.inheritIO().start().waitFor();
-        } catch (Exception e){
-            e.printStackTrace();
         }
     }
 
